@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Secrets and local config
+.env
+.dvc/config.local
+
+# Data and model files live in DVC / MLflow, never in Git
+/data/raw/
+/data/v1/
+/data/v2/
+/data/v3/
+mlruns/
+mlartifacts/
+results/
+.exercise-data/
+.exercise-results/
