@@ -1,0 +1,4 @@
+{"HighBP": 1, "HighChol": 1, "CholCheck": 1, "BMI": 38, "Smoker": 1, "Stroke": 0,
+ "HeartDiseaseorAttack": 1, "PhysActivity": 0, "Fruits": 0, "Veggies": 0, "HvyAlcoholConsump": 0,
+ "AnyHealthcare": 1, "NoDocbcCost": 0, "GenHlth": 5, "MentHlth": 10, "PhysHlth": 20, "DiffWalk": 1,
+ "Sex": 1, "Age": 11, "Education": 3, "Income": 2}
