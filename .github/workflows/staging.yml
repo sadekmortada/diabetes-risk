@@ -1,0 +1,13 @@
+# A merge into staging re-validates the release candidate in a container started by Actions.
+name: Staging validation
+
+on:
+  push:
+    branches: [staging]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
