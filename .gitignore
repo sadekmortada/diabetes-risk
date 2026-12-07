@@ -20,3 +20,6 @@ mlartifacts/
 results/
 .exercise-data/
 .exercise-results/
+
+# SSH keys
+*.pem

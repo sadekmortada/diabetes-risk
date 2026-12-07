@@ -1,0 +1,5 @@
+[core]
+    remote = azure
+['remote "azure"']
+    url = azure://dvc/diabetes-risk
+    account_name = wut2026
