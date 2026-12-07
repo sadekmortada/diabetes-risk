@@ -1,0 +1,27 @@
+# Caddy terminates HTTPS for both sites and forwards traffic to the containers.
+# Only port 443 is published: certificates are obtained with the TLS-ALPN challenge,
+# so port 80 stays free for whatever else runs on the server.
+{
+	auto_https disable_redirects
+}
+
+(tls_alpn_only) {
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+	encode gzip
+}
+
+# MLflow tracking server + model registry (login required).
+{$MLFLOW_DOMAIN} {
+	import tls_alpn_only
+	reverse_proxy mlflow:5000
+}
+
+# The Diabetes Risk Checker web app, deployed by GitHub Actions (infra/app).
+{$APP_DOMAIN} {
+	import tls_alpn_only
+	reverse_proxy diabetes-app:8000
+}
