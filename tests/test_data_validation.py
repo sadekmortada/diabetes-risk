@@ -4,7 +4,7 @@ import pytest
 
 from ml.data import DataError, read_split, validate_splits
 from ml.schema import LABEL, ROW_ID
-from tests.conftest import synthetic_frame
+from tests.synthetic import synthetic_frame
 
 
 def write(frame, path):

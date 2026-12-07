@@ -6,7 +6,7 @@ import json
 from mlflow import MlflowClient
 
 from ml import pipeline, policy
-from tests.conftest import synthetic_frame
+from tests.synthetic import synthetic_frame
 
 
 def write_release(root, version, train_rows, seed):

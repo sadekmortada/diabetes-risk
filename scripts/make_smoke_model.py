@@ -6,7 +6,7 @@ import mlflow.sklearn
 
 from ml.model import build_model
 from ml.schema import FEATURES, LABEL
-from tests.conftest import synthetic_frame
+from tests.synthetic import synthetic_frame
 
 frame = synthetic_frame()
 model = build_model("logistic_regression").fit(frame.loc[:, list(FEATURES)], frame[LABEL])
