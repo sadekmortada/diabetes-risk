@@ -1,0 +1,18 @@
+# Only app/, ml/ and requirements.txt are copied; keep everything else out of the build context.
+.git
+.github
+.venv
+.dvc
+data
+results
+mlruns
+mlartifacts
+tests
+infra
+samples
+*.md
+.env
+.env.*
+**/__pycache__
+.pytest_cache
+.ruff_cache
