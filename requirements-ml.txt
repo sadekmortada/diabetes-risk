@@ -1,0 +1,7 @@
+# Training, data versioning and the CT pipeline (not in the app image).
+-r requirements.txt
+mlflow==2.22.5
+SQLAlchemy==2.0.41
+dvc[azure]==3.59.2
+pathspec==0.12.1
+PyYAML==6.0.2
