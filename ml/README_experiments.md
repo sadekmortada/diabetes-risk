@@ -53,10 +53,25 @@ the model, `training-profile.json`, `drift.json`, `decision.json`, and the tags 
 `champion_before` and `champion_after`. Registered model: `diabetes-risk`; production follows
 the alias `champion`, and only versions tagged `approval=approved` can carry it.
 
-| Run | Dataset | Decision | Champion before → after | Evaluation ROC-AUC |
+All runs below are GitHub Actions runs of **Continuous training** (`ct.yml`) on 2026-12-09.
+Evaluation ROC-AUC is measured on the same 30,000 held-out rows.
+
+| Actions run | Operation | Decision | Champion before → after | Evaluation ROC-AUC |
 | --- | --- | --- | --- | --- |
-| _filled in from the CT workflow runs_ | | | | |
+| [48397184147](https://github.com/mhmdk0/diabetes-risk/actions/runs/48397184147) | Pipeline, v1 (initial release) | `bootstrapped` | none → **1** | candidate 0.8185 (≥ 0.80 floor) |
+| [48397617473](https://github.com/mhmdk0/diabetes-risk/actions/runs/48397617473) | Pipeline, v2 (new data) | `promoted` | 1 → **2** | champion 0.8185, candidate 0.8269 (+0.0084 ≥ 0.003) |
+| [48398013389](https://github.com/mhmdk0/diabetes-risk/actions/runs/48398013389) | Pipeline, v2 again | `retain_no_retraining` | 2 → 2 | same version, no drop: champion kept |
+| [48398330437](https://github.com/mhmdk0/diabetes-risk/actions/runs/48398330437) | Rollback to 1 | `rolled_back` | 2 → **1** | live service verified on version 1 |
+| [48398655745](https://github.com/mhmdk0/diabetes-risk/actions/runs/48398655745) | Rollback to 9 (does not exist) | `failed`, alias untouched | 1 → 1 | run fails on purpose |
+| [48398992723](https://github.com/mhmdk0/diabetes-risk/actions/runs/48398992723) | Rollback to 2 | `rolled_back` | 1 → **2** | live service verified on version 2 |
+
+A candidate that fails a gate is covered by `tests/test_policy.py` and the end-to-end test in
+`tests/test_pipeline.py` (decision `retain_rejected`, reason logged, champion unchanged).
+No feature was flagged for drift between the training and evaluation rows (same population).
 
 ## Current production model
 
-_Filled in after the CT runs: version, dataset, ROC-AUC, and why it was chosen._
+**`diabetes-risk` version 2**: `HistGradientBoostingClassifier` trained on dataset v2 (100,000
+rows), evaluation ROC-AUC **0.8269**. It is above the 0.80 floor and beats the v1 baseline
+(0.8185) by 0.0084 on the same held-out rows, more than the 0.003 margin set beforehand. The
+dry run had predicted a gain of about +0.006, so the result is consistent with the evidence.

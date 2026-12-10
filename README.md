@@ -7,8 +7,8 @@ training (CT) when a new dataset version arrives.
 
 | | URL |
 | --- | --- |
-| Web app (production) | https://app.16-192-222-140.sslip.io |
-| Loaded model | https://app.16-192-222-140.sslip.io/model-info |
+| Web app (production) | https://team.16-192-222-140.sslip.io |
+| Loaded model | https://team.16-192-222-140.sslip.io/model-info |
 | MLflow tracking + registry (login) | https://16-192-222-140.sslip.io |
 
 Course demo, not medical advice.
@@ -16,7 +16,7 @@ Course demo, not medical advice.
 ## How it fits together
 
 ```
-feature/* ─PR─► dev ─PR─► staging ─PR─► main ──► deploy.yml ──► EC2: diabetes-app container ◄── HTTPS (Caddy)
+feature/* ─PR─► dev ─PR─► staging ─PR─► main ──► deploy.yml ──► EC2: diabetes-app-team container ◄── HTTPS (Caddy)
                                                                   │ loads the champion at startup
 ct.yml (manual: v1/v2/v3 or rollback) ──► MLflow registry (EC2) ──┘
       │ dvc pull ◄── Azure Blob (DVC remote)
@@ -55,7 +55,7 @@ ct.yml (manual: v1/v2/v3 or rollback) ──► MLflow registry (EC2) ──┘
 | --- | --- | --- |
 | `pr.yml` (PR checks) | Pull request into `dev`, `staging` or `main` | Runs `checks.yml`: pytest + ruff; Docker build; container started with a test model; smoke test |
 | `staging.yml` (Staging validation) | Push to `staging` (merged PR) | Runs `checks.yml` on the release candidate |
-| `deploy.yml` (Deploy production) | Push to `main` (merged PR), or manual | Checks; builds and pushes `ghcr.io/mhmdk0/diabetes-risk:sha-<commit>`; deploys it on EC2 over SSH; waits for readiness; live prediction must report the champion version |
+| `deploy.yml` (Deploy production) | Push to `main` (merged PR), or manual | Checks; builds and pushes `ghcr.io/sadekmortada/diabetes-risk:sha-<commit>`; deploys it on EC2 over SSH; waits for readiness; live prediction must report the champion version |
 | `ct.yml` (Continuous training) | Manual (`workflow_dispatch`): `operation` = pipeline / rollback, `dataset_version`, `rollback_version` | `dvc pull`; validate; evaluate champion; retrain if the rule triggers; promote through the gates; restart the service; verify the live version |
 
 Required checks on `dev`, `staging` and `main`: `checks / tests-and-lint` and `checks / docker-smoke-test`.
@@ -75,9 +75,9 @@ uvicorn app.main:app --reload
 Try the API with the sample inputs:
 
 ```bash
-curl -s -X POST https://app.16-192-222-140.sslip.io/predict \
+curl -s -X POST https://team.16-192-222-140.sslip.io/predict \
   -H 'Content-Type: application/json' -d @samples/high_risk.json
-curl -s -X POST https://app.16-192-222-140.sslip.io/predict \
+curl -s -X POST https://team.16-192-222-140.sslip.io/predict \
   -H 'Content-Type: application/json' -d @samples/low_risk.json
 ```
 

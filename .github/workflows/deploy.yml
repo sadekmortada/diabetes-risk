@@ -27,6 +27,8 @@ jobs:
       MLFLOW_TRACKING_URI: ${{ vars.MLFLOW_TRACKING_URI }}
       MLFLOW_TRACKING_USERNAME: ${{ vars.MLFLOW_TRACKING_USERNAME }}
       MLFLOW_TRACKING_PASSWORD: ${{ secrets.MLFLOW_TRACKING_PASSWORD }}
+      MODEL_NAME: ${{ vars.MODEL_NAME || 'diabetes-risk' }}
+      APP_DIR: ${{ vars.APP_DIR || '~/diabetes-app' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -62,7 +64,7 @@ jobs:
         run: |
           # The job token can pull the private image only while this job runs.
           printf '%s' "$GHCR_TOKEN" | ssh "ubuntu@$EC2_HOST" "docker login ghcr.io -u '${{ github.actor }}' --password-stdin"
-          ssh "ubuntu@$EC2_HOST" "~/diabetes-app/deploy.sh '$IMAGE' && docker logout ghcr.io"
+          ssh "ubuntu@$EC2_HOST" "$APP_DIR/deploy.sh '$IMAGE' && docker logout ghcr.io"
       - name: Live smoke test
         env:
           CHAMPION: ${{ steps.champion.outputs.version }}
