@@ -1,0 +1,20 @@
+# The production web app on the EC2 instance. GitHub Actions sets APP_IMAGE to the
+# image built from the deployed commit (ghcr.io/...:sha-<commit>) and runs deploy.sh.
+# APP_CONTAINER_NAME lets a second deployment share the host and the Caddy network.
+services:
+  app:
+    image: ${APP_IMAGE}
+    container_name: ${APP_CONTAINER_NAME:-diabetes-app}
+    restart: unless-stopped
+    env_file: .env
+    networks:
+      - web
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  web:
+    external: true

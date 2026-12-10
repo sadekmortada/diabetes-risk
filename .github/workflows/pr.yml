@@ -1,0 +1,13 @@
+# Every pull request into dev, staging or main must pass these checks before it can merge.
+name: PR checks
+
+on:
+  pull_request:
+    branches: [dev, staging, main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml

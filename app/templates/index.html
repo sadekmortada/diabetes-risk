@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diabetes Risk Checker</title>
+  <style>
+    :root { --ink: #1d2433; --muted: #5b6475; --line: #d8dde6; --bg: #f6f7f9; --card: #fff;
+            --accent: #2563eb; --low: #15803d; --medium: #b45309; --high: #b91c1c; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+    main { max-width: 880px; margin: 0 auto; padding: 24px 16px 48px; }
+    h1 { margin: 0 0 4px; font-size: 26px; }
+    .lead { margin: 0 0 20px; color: var(--muted); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin-bottom: 16px; }
+    h2 { font-size: 16px; margin: 0 0 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 20px; }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+    label.check { flex-direction: row; align-items: center; gap: 8px; }
+    input[type=number], select { padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; font: inherit; background: #fff; }
+    button { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 10px 20px; font: inherit; font-weight: 600; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    #result { display: none; }
+    .prob { font-size: 34px; font-weight: 700; }
+    .band { font-weight: 700; text-transform: uppercase; }
+    .band.low { color: var(--low); } .band.medium { color: var(--medium); } .band.high { color: var(--high); }
+    .meta { color: var(--muted); font-size: 13px; }
+    .error { color: var(--high); }
+    footer { color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Diabetes Risk Checker</h1>
+  <p class="lead">Answer 21 health questions to estimate the probability of diabetes or prediabetes.
+    <span class="meta" id="version-badge">Model: loading…</span></p>
+
+  <form id="form">
+    <section class="card">
+      <h2>Health conditions</h2>
+      <div class="grid">
+        <label class="check"><input type="checkbox" name="HighBP"> High blood pressure</label>
+        <label class="check"><input type="checkbox" name="HighChol"> High cholesterol</label>
+        <label class="check"><input type="checkbox" name="CholCheck" checked> Cholesterol checked in the last 5 years</label>
+        <label class="check"><input type="checkbox" name="Stroke"> Ever had a stroke</label>
+        <label class="check"><input type="checkbox" name="HeartDiseaseorAttack"> Heart disease or heart attack</label>
+        <label class="check"><input type="checkbox" name="DiffWalk"> Serious difficulty walking or climbing stairs</label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Lifestyle</h2>
+      <div class="grid">
+        <label class="check"><input type="checkbox" name="Smoker"> Smoked at least 100 cigarettes in your life</label>
+        <label class="check"><input type="checkbox" name="PhysActivity" checked> Physical activity in the past 30 days</label>
+        <label class="check"><input type="checkbox" name="Fruits" checked> Fruit once or more per day</label>
+        <label class="check"><input type="checkbox" name="Veggies" checked> Vegetables once or more per day</label>
+        <label class="check"><input type="checkbox" name="HvyAlcoholConsump"> Heavy alcohol consumption</label>
+        <label class="check"><input type="checkbox" name="AnyHealthcare" checked> Has any health care coverage</label>
+        <label class="check"><input type="checkbox" name="NoDocbcCost"> Could not see a doctor because of cost (past year)</label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Measurements and general health</h2>
+      <div class="grid">
+        <label>Body mass index (BMI)
+          <input type="number" name="BMI" min="10" max="100" step="1" value="27" required></label>
+        <label>General health
+          <select name="GenHlth">
+            <option value="1">Excellent</option><option value="2" selected>Very good</option>
+            <option value="3">Good</option><option value="4">Fair</option><option value="5">Poor</option>
+          </select></label>
+        <label>Days of poor mental health (past 30)
+          <input type="number" name="MentHlth" min="0" max="30" step="1" value="0" required></label>
+        <label>Days of poor physical health (past 30)
+          <input type="number" name="PhysHlth" min="0" max="30" step="1" value="0" required></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>About you</h2>
+      <div class="grid">
+        <label class="check"><input type="checkbox" name="Sex"> Male</label>
+        <label>Age
+          <select name="Age">
+            <option value="1">18–24</option><option value="2">25–29</option><option value="3">30–34</option>
+            <option value="4">35–39</option><option value="5">40–44</option><option value="6" selected>45–49</option>
+            <option value="7">50–54</option><option value="8">55–59</option><option value="9">60–64</option>
+            <option value="10">65–69</option><option value="11">70–74</option><option value="12">75–79</option>
+            <option value="13">80 or older</option>
+          </select></label>
+        <label>Education
+          <select name="Education">
+            <option value="1">Never attended school / kindergarten</option><option value="2">Elementary</option>
+            <option value="3">Some high school</option><option value="4">High school graduate</option>
+            <option value="5" selected>Some college</option><option value="6">College graduate</option>
+          </select></label>
+        <label>Household income
+          <select name="Income">
+            <option value="1">Less than $10,000</option><option value="2">$10,000–15,000</option>
+            <option value="3">$15,000–20,000</option><option value="4">$20,000–25,000</option>
+            <option value="5">$25,000–35,000</option><option value="6" selected>$35,000–50,000</option>
+            <option value="7">$50,000–75,000</option><option value="8">$75,000 or more</option>
+          </select></label>
+      </div>
+    </section>
+
+    <p><button type="submit" id="submit">Estimate my risk</button></p>
+  </form>
+
+  <section class="card" id="result" aria-live="polite">
+    <h2>Result</h2>
+    <div class="prob" id="prob"></div>
+    <div>Risk band: <span class="band" id="band"></span></div>
+    <div class="meta" id="served-by"></div>
+  </section>
+  <p class="error" id="error" role="alert"></p>
+
+  <footer>Course project demo, not medical advice. Model trained on the CDC BRFSS survey
+    (UCI CDC Diabetes Health Indicators). Bands: low &lt; 20% ≤ medium &lt; 50% ≤ high.</footer>
+</main>
+<script>
+  const form = document.getElementById("form");
+  const errorBox = document.getElementById("error");
+
+  fetch("/model-info").then(r => r.ok ? r.json() : null).then(info => {
+    document.getElementById("version-badge").textContent = info
+      ? `Model: ${info.model_name} v${info.model_version}` : "Model: still loading";
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    errorBox.textContent = "";
+    const body = {};
+    for (const el of form.elements) {
+      if (!el.name) continue;
+      body[el.name] = el.type === "checkbox" ? (el.checked ? 1 : 0) : Number(el.value);
+    }
+    const button = document.getElementById("submit");
+    button.disabled = true;
+    try {
+      const res = await fetch("/predict", {
+        method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Please check the highlighted values.");
+      document.getElementById("prob").textContent = `${(data.probability * 100).toFixed(1)}%`;
+      const band = document.getElementById("band");
+      band.textContent = data.risk_band;
+      band.className = `band ${data.risk_band}`;
+      document.getElementById("served-by").textContent =
+        `Served by ${data.model_name} version ${data.model_version}`;
+      document.getElementById("result").style.display = "block";
+    } catch (err) {
+      errorBox.textContent = err.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
