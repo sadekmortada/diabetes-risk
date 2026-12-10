@@ -1,0 +1,5 @@
+# Tests and linting.
+-r requirements-ml.txt
+pytest==8.3.5
+httpx==0.28.1
+ruff==0.11.8
