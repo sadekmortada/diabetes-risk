@@ -39,6 +39,9 @@ jobs:
       MLFLOW_TRACKING_URI: ${{ vars.MLFLOW_TRACKING_URI }}
       MLFLOW_TRACKING_USERNAME: ${{ vars.MLFLOW_TRACKING_USERNAME }}
       MLFLOW_TRACKING_PASSWORD: ${{ secrets.MLFLOW_TRACKING_PASSWORD }}
+      MODEL_NAME: ${{ vars.MODEL_NAME || 'diabetes-risk' }}
+      MLFLOW_EXPERIMENT_NAME: ${{ vars.MLFLOW_EXPERIMENT_NAME || 'diabetes-risk-ct' }}
+      APP_DIR: ${{ vars.APP_DIR || '~/diabetes-app' }}
       RUN_OUTPUT_DIR: results
       PYTHONPATH: .
     steps:
@@ -95,7 +98,7 @@ jobs:
         if: ${{ steps.decision.outputs.changed == 'true' }}
         env:
           EC2_HOST: ${{ vars.EC2_HOST }}
-        run: ssh "ubuntu@$EC2_HOST" "~/diabetes-app/deploy.sh --reload"
+        run: ssh "ubuntu@$EC2_HOST" "$APP_DIR/deploy.sh --reload"
 
       - name: Verify the live service serves the champion
         if: ${{ steps.decision.outputs.champion != '' }}
