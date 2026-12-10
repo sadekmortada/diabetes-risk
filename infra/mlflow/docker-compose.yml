@@ -1,0 +1,40 @@
+# Runs on the EC2 instance: docker network create web; docker compose up -d --build
+# Publishes only port 443 (HTTPS via Caddy); MLflow and the app are never exposed directly.
+services:
+  mlflow:
+    build: .
+    restart: unless-stopped
+    environment:
+      MLFLOW_ADMIN_USERNAME: ${MLFLOW_ADMIN_USERNAME}
+      MLFLOW_ADMIN_PASSWORD: ${MLFLOW_ADMIN_PASSWORD}
+    volumes:
+      - mlflow-data:/data
+    expose:
+      - "5000"
+    networks:
+      - web
+
+  caddy:
+    image: caddy:2.8.4
+    restart: unless-stopped
+    environment:
+      MLFLOW_DOMAIN: ${MLFLOW_DOMAIN}
+      APP_DOMAIN: ${APP_DOMAIN}
+    ports:
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - mlflow
+    networks:
+      - web
+
+# Shared with the app container (infra/app) so Caddy can reach both.
+networks:
+  web:
+    external: true
+
+volumes:
+  mlflow-data:
+  caddy-data:
