@@ -1,0 +1,50 @@
+# Reusable checks: tests, lint, Docker build and a container smoke test with a test model.
+name: checks
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  tests-and-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Lint
+        run: ruff check .
+      - name: Tests
+        run: pytest -q
+
+  docker-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Create a test model
+        run: |
+          python -m pip install -r requirements.txt
+          PYTHONPATH=. python scripts/make_smoke_model.py /tmp/smoke-model
+          chmod -R a+rX /tmp/smoke-model
+      - name: Build the production image
+        run: docker build --build-arg GIT_SHA="${{ github.sha }}" -t diabetes-risk:ci .
+      - name: Start the container with the test model
+        run: |
+          docker run -d --name app -p 8000:8000 \
+            -v /tmp/smoke-model:/model:ro -e MODEL_PATH=/model -e MODEL_VERSION_LABEL=smoke \
+            diabetes-risk:ci
+      - name: Smoke test
+        run: python scripts/smoke_test.py --url http://localhost:8000 --expect-version smoke --timeout 120
+      - name: Container logs
+        if: always()
+        run: docker logs app
